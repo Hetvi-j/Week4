@@ -255,3 +255,58 @@ const server = http.createServer((req, res) => {
 server.listen(3000, () => {
     console.log("Server started");
 });
+
+
+//************************************************************************************************************************** */
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//                                  DAY 2
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//************************************************************************************************************************** */
+
+
+// In pure Node.js, there is no built-in routing like Express.
+// So we manually check:
+
+// req.method → which HTTP method came (GET, POST, etc.)
+// req.url → which URL was requested (/users, /users/1, etc.)
+
+// This process is called routing by hand.
+
+// If Route matched: Server sends users array.
+
+// errors status code meaning
+// Code	      Meaning	       
+
+// 200	        OK	           
+// 201	        Created	
+// 204	        No Content	
+// 400	        Bad Request	 
+// 401	        Unauthorized  
+// 403	        Forbidden 
+// 404	        Not Found
+// 409	        Conflict	
+// 422	        Unprocessable Entity	
+// 500	        Internal Server Error	
+
+////////////////////////////////////////// diffrence between patch and post
+//         patch                                          put
+// Update only specific fields                  Replace entire resource
+// Stay unchanged                               May get removed/reset
+
+// {
+//   "name": "Alice",
+//   "email": "alice@gmail.com",
+//   "age": 22
+// }
+// this is current user
+// {
+//   "name": "Alice Updated",
+//   "email": "alice@gmail.com",
+//   "age": 22
+// }
+// entire data is replaced with this new object
+// if you forget to add other fields so it may remove/reset it
+// {
+//   "name": "Alice Updated"
+// }
+// but if we do the same thing with this it will onlychange this perticular part into object so other data will not be ets affected
