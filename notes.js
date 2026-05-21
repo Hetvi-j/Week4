@@ -257,11 +257,28 @@ server.listen(3000, () => {
 });
 
 
+
+
+
+
+
+
+
+
 //************************************************************************************************************************** */
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                  DAY 2
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //************************************************************************************************************************** */
+
+
+
+
+
+
+
+
+
 
 
 // In pure Node.js, there is no built-in routing like Express.
@@ -310,3 +327,195 @@ server.listen(3000, () => {
 //   "name": "Alice Updated"
 // }
 // but if we do the same thing with this it will onlychange this perticular part into object so other data will not be ets affected
+
+
+
+
+
+
+
+
+
+//****************************************************************************************************************************/
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//                                  DAY 3
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//****************************************************************************************************************************/
+
+
+
+
+
+
+//////////////////////////////////  What is Pagination?
+// Instead of sending ALL data at once, send data in small parts (pages).
+
+// Query Parameters
+// "?page=1&limit=10"      this is called query parameters
+// they come after "?" in url
+// page=1 means give me page no 1
+// limit=10 means give only 10 users per page
+// GET "/users?page=1&limit=10" :  means send first 10 users
+// GET "/users?page=2&limit=10" : means skip first 10 users and send second page 10 users
+
+
+/////////////////////////////////////   What is Filtering?
+// Only return data matching some condition.
+// [
+//   { name: "Hetvi", role: "admin" },
+//   { name: "Raj", role: "user" },
+//   { name: "Aman", role: "admin" }
+// ]
+// so we can filter for admin only like this : GET /users?role=admin
+// we can write it like this.
+
+import http from "http";
+import fs from "fs/promises";
+
+const server = http.createServer(async (req, res) => {
+
+    const url = new URL(req.url, `http://${req.headers.host}`);
+    if (req.method === "GET" && url.pathname === "/users") {
+
+        try {
+
+            const data = await fs.readFile("data.json", "utf8");
+            let users = JSON.parse(data);
+
+            // Query parameters
+            const page = parseInt(url.searchParams.get("page")) || 1;
+            const limit = parseInt(url.searchParams.get("limit")) || 10;
+            const role = url.searchParams.get("role");
+
+            // Filtering
+            if (role) {
+                users = users.filter(user => user.role === role);
+            }
+
+            // Pagination
+            const skip = (page - 1) * limit;
+            const paginatedUsers = users.slice(skip, skip + limit);
+            res.writeHead(200, {
+                "Content-Type": "application/json"
+            });
+            res.end(JSON.stringify(paginatedUsers));
+
+        } catch (error) {
+
+            res.writeHead(500, {
+                "Content-Type": "application/json"
+            });
+            res.end(JSON.stringify({
+                message: "Server Error"
+            }));
+        }
+    }
+});
+server.listen(3000);
+
+
+///////////////////////////////////////////   search and sort
+
+// if the api is : GET "/users?search=alice&sort=name&order=asc"
+// this means user is endpoint, serach for alice, sort using name in ascending order
+
+// Used in:
+// LinkedIn user search
+// Amazon product search
+// Instagram followers search
+// Admin dashboards
+// Employee management systems
+
+/////////////////// searching
+// check if this is included in this part or not 
+
+/////////////////// sorting
+// Arrange data in some order
+// ascending: a to z
+// descending: z to a
+
+/////////////////// Dynamic soring
+// instead of this method we can sort using name or something else
+// user can sort by name, age, email, craeted at 
+users.sort((a, b) => {
+    return a.name.localeCompare(b.name);
+});// this how itcan be done
+// what localCompare() does: "it comparesstrings alphabetically"
+
+import http from "http";
+import fs from "fs/promises";
+
+const server = http.createServer(async (req, res) => {
+
+    const url = new URL(req.url, `http://${req.headers.host}`);
+
+    if (req.method === "GET" && url.pathname === "/users") {
+
+        try {
+
+            const data = await fs.readFile("data.json", "utf8");
+
+            let users = JSON.parse(data);
+
+            // Query params
+            const search = url.searchParams.get("search") || "";
+            const sort = url.searchParams.get("sort") || "name";
+            const order = url.searchParams.get("order") || "asc";
+
+            const page = parseInt(url.searchParams.get("page")) || 1;
+            const limit = parseInt(url.searchParams.get("limit")) || 10;
+
+            ////////////////////////////  search
+
+            users = users.filter(user =>
+                user.name.toLowerCase().includes(search.toLowerCase()) ||
+                user.email.toLowerCase().includes(search.toLowerCase())
+            );
+
+            /////////////////////////////  sort
+
+            users.sort((a, b) => {
+
+                if (order === "asc") {
+                    return String(a[sort]).localeCompare(String(b[sort]));
+                } else {
+                    return String(b[sort]).localeCompare(String(a[sort]));
+                }
+
+            });
+
+            /////////////////////////// pagignation
+
+            const skip = (page - 1) * limit;
+
+            const paginatedUsers = users.slice(skip, skip + limit);
+
+            ////////////////////////// response
+
+            res.writeHead(200, {
+                "Content-Type": "application/json"
+            });
+
+            res.end(JSON.stringify({
+                data: paginatedUsers,
+                total: users.length,
+                page,
+                limit
+            }));
+
+        } catch (error) {
+
+            res.writeHead(500, {
+                "Content-Type": "application/json"
+            });
+
+            res.end(JSON.stringify({
+                message: "Server Error"
+            }));
+        }
+    }
+});
+
+server.listen(3000);
+
+

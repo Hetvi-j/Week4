@@ -39,10 +39,16 @@ const server = http.createServer(
 async (req, res) => {
 
     try {
+
+        const url = new URL(
+            req.url,
+            `http://${req.headers.host}`
+        );
+
         //////////////////////////  get users
         if (
             req.method === "GET" &&
-            req.url === "/users"
+            url.pathname === "/users"
         ) {
 
             const data = await fs.readFile(
@@ -50,7 +56,84 @@ async (req, res) => {
                 "utf8"
             );
 
-            const users = JSON.parse(data);
+            let users = JSON.parse(data);
+
+            // Query params
+            const page =
+                parseInt(
+                    url.searchParams.get("page")
+                ) || 1;
+
+            const limit =
+                parseInt(
+                    url.searchParams.get("limit")
+                ) || 10;
+
+            const role =
+                url.searchParams.get("role");
+
+            const search =
+                url.searchParams.get("search") || "";
+
+            const sort =
+                url.searchParams.get("sort") || "name";
+
+            const order =
+                url.searchParams.get("order") || "asc";
+
+            // Filter by role
+            if (role) {
+
+                users = users.filter(
+                    user =>
+                        user.role === role
+                );
+            }
+
+            // Search by name/email
+            users = users.filter(user =>
+
+                user.name
+                    .toLowerCase()
+                    .includes(
+                        search.toLowerCase()
+                    )
+
+                ||
+
+                user.email
+                    .toLowerCase()
+                    .includes(
+                        search.toLowerCase()
+                    )
+            );
+
+            // Sort
+            users.sort((a, b) => {
+
+                const valueA =
+                    String(a[sort]);
+
+                const valueB =
+                    String(b[sort]);
+
+                if (order === "asc") {
+
+                    return valueA.localeCompare(valueB);
+                }
+
+                return valueB.localeCompare(valueA);
+            });
+
+            // Pagination
+            const skip =
+                (page - 1) * limit;
+
+            const paginatedUsers =
+                users.slice(
+                    skip,
+                    skip + limit
+                );
 
             res.statusCode = 200;
 
@@ -60,17 +143,28 @@ async (req, res) => {
             );
 
             return res.end(
-                JSON.stringify(users)
+                JSON.stringify({
+                    data:
+                        paginatedUsers,
+
+                    total:
+                        users.length,
+
+                    page,
+
+                    limit
+                })
             );
         }
+
         //////////////////////////////  get user by id
         if (
             req.method === "GET" &&
-            req.url.startsWith("/users/")
+            url.pathname.startsWith("/users/")
         ) {
 
             const id =
-                req.url.split("/")[2];
+                url.pathname.split("/")[2];
 
             const data = await fs.readFile(
                 "data.json",
@@ -104,11 +198,13 @@ async (req, res) => {
                 JSON.stringify(user)
             );
         }
+
         /////////////////////////   Add users using POST
         if (
             req.method === "POST" &&
-            req.url === "/users"
+            url.pathname === "/users"
         ) {
+
             const parsedBody = await getRequestBody(req);  // parsing body
             const validation = validateUser(parsedBody);   // validating body
 
@@ -192,11 +288,11 @@ async (req, res) => {
         ////////////////////////////////   update user
         if (
             req.method === "PUT" &&
-            req.url.startsWith("/users/")
+            url.pathname.startsWith("/users/")
         ) {
 
             const id =
-                req.url.split("/")[2];
+                url.pathname.split("/")[2];
 
             // Parse body
             const parsedBody =
@@ -293,11 +389,11 @@ async (req, res) => {
         ////////////////////////////// delete user by id
         if (
             req.method === "DELETE" &&
-            req.url.startsWith("/users/")
+            url.pathname.startsWith("/users/")
         ) {
 
             const id =
-                req.url.split("/")[2];
+                url.pathname.split("/")[2];
 
             const data = await fs.readFile(
                 "data.json",
@@ -334,6 +430,7 @@ async (req, res) => {
                     2
                 )
             );
+
             res.statusCode = 204;        // No content response
 
             return res.end();
@@ -346,6 +443,7 @@ async (req, res) => {
         );
 
     } catch (error) {
+
         handleError(res, error);
     }
 });
