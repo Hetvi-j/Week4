@@ -1,0 +1,41 @@
+[
+  {
+    "id": "d1af8bf5-d4f6-4caa-8134-bea74460a820",
+    "name": "Hetvi",
+    "email": "hetvi123@gmail.com",
+    "role": "admin",
+    "createdAt": "2026-05-19T07:30:34.100Z",
+    "updatedAt": "2026-05-21T15:16:57.923Z"
+  },
+  {
+    "id": "1",
+    "name": "test1234",
+    "email": "test@gmail.com",
+    "role": "admin",
+    "createdAt": "2026-05-19T07:30:34.100Z",
+    "updatedAt": "2026-05-21T18:24:51.125Z"
+  },
+  {
+    "id": "2",
+    "name": "test2",
+    "email": "test2@gmail.com",
+    "role": "admin",
+    "createdAt": "2026-05-19T07:30:34.100Z",
+    "updatedAt": "2026-05-21T15:16:57.923Z"
+  },
+  {
+    "id": "4",
+    "name": "Radhika",
+    "email": "radhika@gmail.com",
+    "role": "admin",
+    "createdAt": "2026-05-19T07:30:34.100Z",
+    "updatedAt": "2026-05-21T15:16:57.923Z"
+  },
+  {
+    "id": "9f0885a1-5b2d-43b1-b6e1-86b530b22d8c",
+    "name": "test2",
+    "email": "test123@gmail.com",
+    "role": "admin",
+    "createdAt": "2026-05-21T17:55:52.075Z"
+  }
+]
