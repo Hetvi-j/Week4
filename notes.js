@@ -519,3 +519,467 @@ const server = http.createServer(async (req, res) => {
 server.listen(3000);
 
 
+
+
+
+
+
+
+
+
+
+
+
+//***********************************************************************************************/
+//////////////////////////////////////////////////////////////////////////////////////////////////
+//                                             Day 4
+//////////////////////////////////////////////////////////////////////////////////////////////////
+//***********************************************************************************************/
+
+
+
+
+
+////////////////////////////  What is OpenAPI Specification (OAS)
+// OpenAPI Specification is a standard format used to describe REST APIs.
+// means It is a structured way to explain your API.
+// It tells:  available endpoints, request format, response format, parameters,
+//         status codes, authentication, schemas
+// for ex., you buy aa phone and in that box you getsuser manual which tells you
+//         how its feature buttons and all things are working so Openapi spec. is just like thta only
+
+// why we need it?
+// without this develops just guess rhat which method, what url,what request body
+// when we use this everything is clear
+// Example With OpenAPI
+// POST /users
+
+// Request Body:
+// {
+//   "name": "string",
+//   "email": "string"
+// }  // now here frontend developer knows that whzt to send so this s dcumentation
+// OpenAPI Spec is Usually Written In: .yaml and .json
+// for ex.,
+/////////////////////////////////////////////////////////////
+// openapi: 3.0.0
+
+// info:
+//   title: User API
+//   version: 1.0.0
+
+// paths:                    // Contains all API routes/endpoints.
+//   /users:
+//     get:
+//       summary: Get all users
+
+//       responses:          // Possible API responses.
+//         200:
+//           description: Success
+///////////////////////////////////////////////////////////////
+
+// What OpenAPI Spec Can Describe?
+// Endpoints(/users, /products,/orders), HTTP Methods(get, post, put, delete, patch), 
+// Query Parameters(/users?page=1), Path Parameters(/users/5), Request Body,
+// Response Structure, Authentication
+
+// we can write "Query Params" like this in documetaation
+// "/users?page=1"    then write it like this bttom one in documentation
+// parameters:
+//   - in: query
+//     name: page
+
+// we can write "Path Params " like this
+// "/users/5"          then write it like this bttom one in documentation
+// parameters:
+//   - in: path
+//     name: id
+
+///////////////////////////////////////// working flow
+
+// OpenAPI Specification => Swagger Reads It => Swagger UI Generates Docs
+
+///////////////////////////////////////// whee swaggwer tools used
+// Swagger tools use OpenAPI spec to create:
+
+// API docs
+// testing UI
+// SDK generation
+// validation
+
+////////////////////////////////////////////  What "swagger-jsdoc" Does
+
+// Instead of writing YAML manually:
+// You write comments in code like this
+/**
+ * @swagger
+ * /users:
+ *   get:
+ */
+// swagger-jsdoc converts comments into OpenAPI specification
+
+//////////////////////////////////////  what is "Swagger"
+// swagger is a collection of tools buit around openAPI
+// it helps to gererate API docs, tests APIs form Browser, Visualize endpoints,generate client/server code
+
+/////////////////////////////////////// what is swagger-ui-express
+// it displays beautiful interactive API documentation in browser
+
+
+
+
+
+
+
+
+
+//************************************************************************************** */
+///////////////////////////////////////////////////////////////////////////////////////////
+//                                             Day 5
+///////////////////////////////////////////////////////////////////////////////////////////
+//************************************************************************************** */
+
+
+
+
+
+
+
+
+
+///////////////////////////// What is Express.js ?
+// Express is a minimal web framework for Node.js that makes backend/API development easier.
+
+import http from "http";
+
+const server = http.createServer((req, res) => {
+
+    if (req.method === "GET" && req.url === "/users") {
+
+        res.statusCode = 200;
+        res.end("Users data");
+    }
+});
+
+server.listen(3000);
+// before express we have yo manually check for methods and urls.
+
+// Express gives:
+
+// Easy routing
+// Middleware system
+// Cleaner code
+// Better scalability
+// Faster API development
+// Easier request/response handling
+
+if (req.method === "POST" && req.url === "/users"){}
+// instead of ths we can do this in express
+app.post("/users", (req, res) => {});
+
+// Express is NOT a replacement for Node.js HTTP.
+// It is built ON TOP OF Node's HTTP module.
+// intanally express still uses this
+http.createServer()
+// so now which tasks we were doing manually before like parsing url, checking methods, sending responses, handling errors
+// now express will do it for us and we can focus on writing business logic.
+
+
+// this is basic express server setup
+import express from "express";
+
+const app = express();     //  This creates an Express application object.
+app.listen(3000, () => {
+    console.log("Server running");
+});
+// app manages: routes, middleware, request, response, error handling, and more.
+
+////////////////////////////////////   handles get request
+app.get("/users", (req, res) => {
+    res.send("All users");
+});
+
+////////////////////////////////////   handles post request
+app.post("/users", (req, res) => {
+    res.send("User created");
+});
+
+////////////////////////////////////   handles put request
+app.put("/users/:id", (req, res) => {
+    res.send("User updated");
+});
+
+////////////////////////////////////   handles delete request
+app.delete("/users/:id", (req, res) => {
+    res.send("User deleted");
+});
+
+app.use()   // this is used for middleware
+app.use(middleware)
+app.use((req, res, next) => {
+    console.log("Request received");
+    next();
+});
+
+///////////////////////////////     What is Middleware?
+
+// Middleware is a function that runs:
+
+// BEFORE route handler
+// BETWEEN request and response
+// It can:
+
+// modify request
+// validate data
+// authenticate user
+// log requests
+// stop request
+// pass control
+
+function middleware1(req, res, next) {
+    console.log("Middleware 1");
+    next();
+}// craete middleware like this 
+// next() is used to pass control to next middleware
+
+/////////////////////////////////////////  Request-Response Lifecycle
+
+// 1: Client Sends Request (GET /users)
+// 2: Express Receives Request 
+// 3: Middleware Executes
+// 4: Route Handler Executes (app.get("/users", handler))
+// 5: Response Sent (res.send(), res.json(), res.status())
+
+// express.json()
+// app.use(express.json());  // Used to parse JSON request body(covert json into js object)
+// Internally What express.json() Does
+
+// Reads incoming request stream
+// Collects raw data
+// Converts JSON string → JS object
+// Stores it in req.body
+
+// just like this which we were doing in http module
+let body = "";
+
+req.on("data", chunk => {
+    body += chunk;
+});
+
+req.on("end", () => {
+    const parsed = JSON.parse(body);
+});
+
+
+/////////////////////////////////////////// What is Routing in Express.js ?
+
+// Deciding which code should run for which URL and HTTP method
+// Router helps split routes into separate files/modules
+// Instead of writing ALL routes inside one file: server.js
+// we create: routes/users.js, routes/products.js, etc.
+// This keeps project organized
+
+// manual routing in http module
+if (req.method === "GET" && req.url === "/users") {}
+else if (req.method === "POST" && req.url === "/users") {}
+else if (req.method === "DELETE" && req.url === "/users/1") {}
+
+// routing in express
+app.get("/users", (req, res) => {});
+app.post("/users", (req, res) => {});
+app.delete("/users/:id", (req, res) => {});
+
+// create router
+const router = express.Router();
+// GET /users
+router.get("/", (req, res) => {
+    res.send("All users");
+});
+// instaed of app.get() inside router file we use router.get() 
+// Because router manages only a specific resource
+// here user router will manage only user related routes
+
+///////////////////////////////////////   Mounting Router
+import express from "express";
+import usersRouter from "./routes/users.router.js";
+
+const app = express();
+
+app.use("/api/users", usersRouter);  // attach all usersRouter routes under "/api/users"
+
+app.listen(3000);
+
+////// route parameters
+router.get("/:id", (req, res) => {
+
+    console.log(req.params);
+
+    res.send("User");
+});
+// in this ex if this GET "/api/users/15" is the request
+// req.params will return { id: "15" }
+// they used for accesing id, name, email, etc. from url
+
+
+////////////////////////////////////////////// user router code can look like this
+
+import express from "express";
+const router = express.Router();
+
+// Get all users
+router.get("/", (req, res) => {
+    res.send("All users");
+});
+
+// Get single user
+router.get("/:id", (req, res) => {
+    res.send(`User ID: ${req.params.id}`);
+});
+
+// Create user
+router.post("/", (req, res) => {
+    res.send("User created");
+});
+export default router;
+
+//////////////////////////////////////////// this how its serevrcode will look like
+
+import express from "express";
+import usersRouter from "./routes/users.router.js";
+
+const app = express();
+app.use(express.json());
+app.use("/api/users", usersRouter);
+
+app.listen(3000, () => {
+    console.log("Server running");
+});
+
+///////////////////////////////////////////// for that express will follow this steps
+
+// Step 1:
+// Find mounted router
+// /app.use("/api/users")
+
+// Step 2:
+// Inside usersRouter check routes
+// router.get("/:id")
+
+// Step 3:
+// Extract params
+// req.params.id = 5
+
+// Step 4:
+// Send response
+
+///////////////////////////////////////////////  types of middleware
+// 1: Built-in Middleware      :    express.json()
+// 2: Third-party Middleware
+// 3: Custom Middleware
+// 4: Error Middleware
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+//              1. Built-in Middleware:
+////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// Express already provides some middleware.
+express.json()  // Parses incoming JSON request body.
+express.static()  // used to serve static files(imgs, css, js , pdfs, etc)
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+//              2. Third-party Middleware
+////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// Middleware made by other developers
+//********************************************  { Morgan Middleware }
+
+// used for logging HTTP requests in console
+import morgan from "morgan";    
+app.use(morgan("dev"));
+// so we will get output like this in console : GET /api/users 200 5ms - 15b
+// which will be used for debugging
+
+//********************************************  { CORS Middleware }
+
+// CORS stands for Cross-Origin Resource Sharing.
+// It controls which websites can access your API.
+// Used to allow frontend/backend communication
+// Browser blocks requests due to CORS policy
+import cors from "cors";
+app.use(cors());    // now frontend can call backend api without CORS errors
+
+//********************************************  { Helmet Middleware }
+
+// Helmet helps secure Express apps by setting various HTTP headers.
+// Adds security headers.
+import helmet from "helmet";
+app.use(helmet());   // adds security headers to responses
+// Helps protect from:
+
+// XSS attacks
+// clickjacking
+// MIME sniffing
+// security vulnerabilities
+
+////////////////////////////////////////////////////////////////////////////////////////////////
+//              3. Custom Middleware
+////////////////////////////////////////////////////////////////////////////////////////////////
+// Middleware you create yourself.
+// function(req, res, next) {
+//     next();
+// } or
+(req, res, next) => {
+    next();
+}
+// Middleware Can Modify Request
+app.use((req, res, next) => {
+
+    req.user = "Hetvi";
+
+    next();
+});//likr this
+
+// Middleware Can Stop Request
+app.use((req, res, next) => {
+
+    const isLoggedIn = false;
+    if (!isLoggedIn) {
+        return res.status(401).send("Unauthorized");
+    }
+    next();
+});
+// if unauthorized route handler will never runs
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+//              4. Error Middleware
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// Special middleware for handling errors.
+// Error middleware MUST have 4 parameters:
+// (err, req, res, next)like this
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(500).send("Something broke!");
+});
+// always keep 4 parameters even if you dont use next() because express identifies this as error handling middleware only by the presence of 4 parameters.
+app.get("/", (req, res, next) => {
+
+    try {
+        throw new Error("Something failed");
+    } catch (err) {
+        next(err);
+    }
+});  /// here is the example of throwing an error
+/// error midddleware should usally be last
+/// middleware order matters in express
+
+///////////////////////////////////////////////////  Express Router vs HTTP API
+
+// Porting Your Day 2 Pure HTTP API to Express.js
+// Earlier in raw Node.js HTTP, you manually handled:
+// routing
+// JSON parsing
+// headers
+// status codes
+// middleware-like logic
+// error handling

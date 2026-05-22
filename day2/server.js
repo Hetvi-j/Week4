@@ -1,7 +1,7 @@
 import http from "http";
 import fs from "fs/promises";
 import crypto from "crypto";
-import { validateUser, validatePartialUser } from "./validate.js";
+import { validateUser } from "./validate.js";
 import { handleError, createError } from "./middleware.js";
 
 
@@ -45,96 +45,14 @@ async (req, res) => {
             `http://${req.headers.host}`
         );
 
-        //////////////////////////  get users
-        if (
-            req.method === "GET" &&
-            url.pathname === "/users"
-        ) {
-
+        ////////////////////////// get users
+        if ( req.method === "GET" && url.pathname === "/users") {
             const data = await fs.readFile(
                 "data.json",
                 "utf8"
             );
 
-            let users = JSON.parse(data);
-
-            // Query params
-            const page =
-                parseInt(
-                    url.searchParams.get("page")
-                ) || 1;
-
-            const limit =
-                parseInt(
-                    url.searchParams.get("limit")
-                ) || 10;
-
-            const role =
-                url.searchParams.get("role");
-
-            const search =
-                url.searchParams.get("search") || "";
-
-            const sort =
-                url.searchParams.get("sort") || "name";
-
-            const order =
-                url.searchParams.get("order") || "asc";
-
-            // Filter by role
-            if (role) {
-
-                users = users.filter(
-                    user =>
-                        user.role === role
-                );
-            }
-
-            // Search by name/email
-            users = users.filter(user =>
-
-                user.name
-                    .toLowerCase()
-                    .includes(
-                        search.toLowerCase()
-                    )
-
-                ||
-
-                user.email
-                    .toLowerCase()
-                    .includes(
-                        search.toLowerCase()
-                    )
-            );
-
-            // Sort
-            users.sort((a, b) => {
-
-                const valueA =
-                    String(a[sort]);
-
-                const valueB =
-                    String(b[sort]);
-
-                if (order === "asc") {
-
-                    return valueA.localeCompare(valueB);
-                }
-
-                return valueB.localeCompare(valueA);
-            });
-
-            // Pagination
-            const skip =
-                (page - 1) * limit;
-
-            const paginatedUsers =
-                users.slice(
-                    skip,
-                    skip + limit
-                );
-
+            const users = JSON.parse(data);
             res.statusCode = 200;
 
             res.setHeader(
@@ -143,28 +61,14 @@ async (req, res) => {
             );
 
             return res.end(
-                JSON.stringify({
-                    data:
-                        paginatedUsers,
-
-                    total:
-                        users.length,
-
-                    page,
-
-                    limit
-                })
+                JSON.stringify(users)
             );
         }
 
         //////////////////////////////  get user by id
-        if (
-            req.method === "GET" &&
-            url.pathname.startsWith("/users/")
-        ) {
+        if ( req.method === "GET" && url.pathname.startsWith("/users/")) {
 
-            const id =
-                url.pathname.split("/")[2];
+            const id = url.pathname.split("/")[2];
 
             const data = await fs.readFile(
                 "data.json",

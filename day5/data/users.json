@@ -1,0 +1,23 @@
+[
+  {
+    "id": "c0690c4b-a65f-4acc-8080-ea6905468645",
+    "name": "Hetvi",
+    "email": "hetvi@gmail.com",
+    "role": "admin",
+    "createdAt": "2026-05-22T17:01:56.391Z"
+  },
+  {
+    "id": "00934e9f-f5b8-40fd-a278-46a321a640ea",
+    "name": "vidhi",
+    "email": "vidhi@gmail.com",
+    "role": "user",
+    "createdAt": "2026-05-22T17:11:06.570Z"
+  },
+  {
+    "id": "edec66be-39db-4312-ab13-da29f154aff6",
+    "name": "test",
+    "email": "test123@gmail.com",
+    "role": "editor",
+    "createdAt": "2026-05-22T17:27:59.594Z"
+  }
+]
